@@ -19,6 +19,7 @@ typedef struct {
     int payerIndex;
     Participant participants[MAX_PARTICIPANTS];
 } Expense;
+void calculateShares(Participant *participants, int count, int foodTotal, int serviceFee);
 
 int readInt(const char *prompt, int min, int max)
 {
@@ -48,14 +49,26 @@ int readInt(const char *prompt, int min, int max)
 
     return value;
 }
+void calculateShares(Participant *participants, int count, int foodTotal, int serviceFee)
+{
+    int cumulative = 0;
+    int previous = 0;
 
+    for (int i = 0; i < count; i++) {
+        cumulative += participants[i].orderAmount;
+        int allocated = (int)((long long)cumulative * serviceFee / foodTotal);
+
+        participants[i].serviceShare = allocated - previous;
+        participants[i].amountDue = participants[i].orderAmount + participants[i].serviceShare;
+        previous = allocated;
+    }
+}
 int main(void)
 {
     int n, total, fee;
     Participant participants[MAX_PARTICIPANTS] = {0};
     int used[MAX_PARTICIPANTS] = {0};
-    int sum, cumulative = 0, previous = 0;
-    int allocated, best;
+    int sum, best;
 
     n = readInt("Hunii too (5-20): ", 5, 20);
     total = readInt("Hoolnii niit une (1-1000000): ", 1, 1000000);
@@ -79,15 +92,7 @@ int main(void)
         }
     } while (sum != total);
 
-    for (int i = 0; i < n; i++) {
-        cumulative += participants[i].orderAmount;
-
-        /* long long нь үржвэр бүхэл тооны хязгаар давахаас сэргийлнэ. */
-        allocated = (int)((long long)cumulative * fee / total);
-        participants[i].serviceShare = allocated - previous;
-        participants[i].amountDue = participants[i].orderAmount + participants[i].serviceShare;
-        previous = allocated;
-    }
+    calculateShares(participants, n, total, fee);
 
     printf("\nHun | Zahialga | Uilchilgee | Tuluh dun\n");
     for (int i = 0; i < n; i++) {
