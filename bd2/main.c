@@ -1,5 +1,24 @@
 #include <stdio.h>
 #include <stdlib.h>
+#define MAX_PARTICIPANTS 20
+#define NAME_SIZE 64
+
+typedef struct {
+    char name[NAME_SIZE];
+    int orderAmount;
+    int serviceShare;
+    int amountDue;
+} Participant;
+#define DESCRIPTION_SIZE 128
+
+typedef struct {
+    char description[DESCRIPTION_SIZE];
+    int foodTotal;
+    int serviceFee;
+    int participantCount;
+    int payerIndex;
+    Participant participants[MAX_PARTICIPANTS];
+} Expense;
 
 int readInt(const char *prompt, int min, int max)
 {
@@ -33,7 +52,8 @@ int readInt(const char *prompt, int min, int max)
 int main(void)
 {
     int n, total, fee;
-    int order[20], service[20], pay[20], used[20] = {0};
+    Participant participants[MAX_PARTICIPANTS] = {0};
+    int used[MAX_PARTICIPANTS] = {0};
     int sum, cumulative = 0, previous = 0;
     int allocated, best;
 
@@ -46,8 +66,8 @@ int main(void)
 
         for (int i = 0; i < n; i++) {
             printf("Hun %d\n", i + 1);
-            order[i] = readInt("Zahialgiin une: ", 0, total);
-            sum += order[i];
+            participants[i].orderAmount = readInt("Zahialgiin une: ", 0, total);
+            sum += participants[i].orderAmount;
         }
 
         if (sum < total) {
@@ -60,19 +80,19 @@ int main(void)
     } while (sum != total);
 
     for (int i = 0; i < n; i++) {
-        cumulative += order[i];
+        cumulative += participants[i].orderAmount;
 
         /* long long нь үржвэр бүхэл тооны хязгаар давахаас сэргийлнэ. */
         allocated = (int)((long long)cumulative * fee / total);
-        service[i] = allocated - previous;
-        pay[i] = order[i] + service[i];
+        participants[i].serviceShare = allocated - previous;
+        participants[i].amountDue = participants[i].orderAmount + participants[i].serviceShare;
         previous = allocated;
     }
 
     printf("\nHun | Zahialga | Uilchilgee | Tuluh dun\n");
     for (int i = 0; i < n; i++) {
         printf("%3d | %8d | %10d | %9d\n",
-               i + 1, order[i], service[i], pay[i]);
+               i + 1, participants[i].orderAmount, participants[i].serviceShare, participants[i].amountDue);
     }
     printf("NIIT| %8d | %10d | %9d\n",
            total, fee, total + fee);
@@ -85,7 +105,7 @@ int main(void)
             if (used[i] == 0) {
                 if (best == -1) {
                     best = i;
-                } else if (pay[i] > pay[best]) {
+                } else if (participants[i].amountDue > participants[best].amountDue) {
                     best = i;
                 }
             }
@@ -93,7 +113,7 @@ int main(void)
 
         used[best] = 1;
         printf("%d-r bair | Hun %d | %d tugrug\n",
-               rank, best + 1, pay[best]);
+               rank, best + 1, participants[best].amountDue);
     }
 
     return 0;
