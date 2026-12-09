@@ -63,7 +63,7 @@ void calculateShares(Participant *participants, int count, int foodTotal, int se
         previous = allocated;
     }
 }
-int main(void)
+void runBill(void)
 {
     int n, total, fee;
     Participant participants[MAX_PARTICIPANTS] = {0};
@@ -120,6 +120,27 @@ int main(void)
         printf("%d-r bair | Hun %d | %d tugrug\n",
                rank, best + 1, participants[best].amountDue);
     }
+
+}
+int main(void)
+{
+    int choice;
+
+    do {
+        printf("\n=== Hamtiin zardliin tootsoo ===\n");
+        printf("1. Hoolnii tootsoo hiih\n");
+        printf("0. Garah\n");
+        choice = readInt("Songolt: ", 0, 1);
+
+        switch (choice) {
+            case 1:
+                runBill();
+                break;
+            case 0:
+                printf("Bayartai!\n");
+                break;
+        }
+    } while (choice != 0);
 
     return 0;
 }
