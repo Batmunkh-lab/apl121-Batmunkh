@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='utf-8'?>
+<flowgorithm fileversion="2.18">
+  <attributes>
+    <attribute name="name" value="Hamtiin zardliin tootsoo" />
+    <attribute name="authors" value="APL121" />
+    <attribute name="about" value="Menu model and descending insertion sort using totals" />
+  </attributes>
+  <function name="Main" type="None" variable="">
+    <parameters />
+    <body>
+      <declare name="totals" type="Integer" array="True" size="50" />
+      <declare name="count, choice, i" type="Integer" array="False" size="" />
+      <assign variable="count" expression="2" />
+      <assign variable="totals[0]" expression="50" />
+      <assign variable="totals[1]" expression="103" />
+      <assign variable="choice" expression="1" />
+      <while expression="choice != 0">
+        <output expression="&quot;1 Add, 2 List, 3 Search, 4 Sort, 5 Balance, 0 Save and exit&quot;" newline="True" />
+        <input variable="choice" />
+        <if expression="choice = 0">
+          <then>
+            <output expression="&quot;Save and exit (C: saveExpenses)&quot;" newline="True" />
+          </then>
+          <else>
+            <if expression="choice = 1">
+              <then>
+                <if expression="count &lt; 50">
+                  <then>
+                    <output expression="&quot;Enter bill total&quot;" newline="True" />
+                    <input variable="totals[count]" />
+                    <assign variable="count" expression="count + 1" />
+                  </then>
+                  <else>
+                    <output expression="&quot;Full&quot;" newline="True" />
+                  </else>
+                </if>
+              </then>
+              <else>
+                <if expression="choice = 2">
+                  <then>
+                    <assign variable="i" expression="0" />
+                    <while expression="i &lt; count">
+                      <output expression="totals[i]" newline="True" />
+                      <assign variable="i" expression="i + 1" />
+                    </while>
+                  </then>
+                  <else>
+                    <if expression="choice = 3">
+                      <then>
+                        <output expression="&quot;Search by name (C: searchByPerson)&quot;" newline="True" />
+                      </then>
+                      <else>
+                        <if expression="choice = 4">
+                          <then>
+                            <call expression="SortByAmount(totals, count)" />
+                            <assign variable="i" expression="0" />
+                            <while expression="i &lt; count">
+                              <output expression="totals[i]" newline="True" />
+                              <assign variable="i" expression="i + 1" />
+                            </while>
+                          </then>
+                          <else>
+                            <if expression="choice = 5">
+                              <then>
+                                <output expression="&quot;Net balance (C: showDebt)&quot;" newline="True" />
+                              </then>
+                              <else>
+                                <output expression="&quot;Invalid selection&quot;" newline="True" />
+                              </else>
+                            </if>
+                          </else>
+                        </if>
+                      </else>
+                    </if>
+                  </else>
+                </if>
+              </else>
+            </if>
+          </else>
+        </if>
+      </while>
+    </body>
+  </function>
+  <function name="SortByAmount" type="None" variable="">
+    <parameters>
+      <parameter name="totals" type="Integer" array="True" />
+      <parameter name="count" type="Integer" array="False" />
+    </parameters>
+    <body>
+      <declare name="i, j, current, moving" type="Integer" array="False" size="" />
+      <assign variable="i" expression="1" />
+      <while expression="i &lt; count">
+        <assign variable="current" expression="totals[i]" />
+        <assign variable="j" expression="i" />
+        <assign variable="moving" expression="1" />
+        <while expression="j &gt; 0 and moving = 1">
+          <if expression="totals[j - 1] &lt; current">
+            <then>
+              <assign variable="totals[j]" expression="totals[j - 1]" />
+              <assign variable="j" expression="j - 1" />
+            </then>
+            <else>
+              <assign variable="moving" expression="0" />
+            </else>
+          </if>
+        </while>
+        <assign variable="totals[j]" expression="current" />
+        <assign variable="i" expression="i + 1" />
+      </while>
+    </body>
+  </function>
+</flowgorithm>
