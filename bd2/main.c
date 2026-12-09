@@ -94,10 +94,10 @@ void readName(char *name, int size)
         printf("Neree oruulna uu.\n");
     }
 }
-void runBill(void)
+void runBill(Expense *expense)
 {
     int n, total, fee;
-    Participant participants[MAX_PARTICIPANTS] = {0};
+    Participant *participants = expense->participants;
     int used[MAX_PARTICIPANTS] = {0};
     int sum, best;
 
@@ -133,6 +133,10 @@ void runBill(void)
         printf("%d. %s\n", i + 1, participants[i].name);
     }
     int payerIndex = readInt("Tulsun hunii dugaar: ", 1, n) - 1;
+    expense->participantCount = n;
+    expense->foodTotal = total;
+    expense->serviceFee = fee;
+    expense->payerIndex = payerIndex;
 
     printf("\nHun | Zahialga | Uilchilgee | Tuluh dun\n");
     for (int i = 0; i < n; i++) {
@@ -172,17 +176,38 @@ for (int i = 0; i < n; i++) {
 int main(void)
 {
     int choice;
+    enum { MAX_EXPENSES = 50 };
+    Expense expenses[MAX_EXPENSES] = {0};
+    int expenseCount = 0;
 
     do {
         printf("\n=== Hamtiin zardliin tootsoo ===\n");
         printf("1. Hoolnii tootsoo hiih\n");
+        printf("2. Buh tootsoog harah\n");
         printf("0. Garah\n");
-        choice = readInt("Songolt: ", 0, 1);
+        choice = readInt("Songolt: ", 0, 2);
 
         switch (choice) {
             case 1:
-                runBill();
-                break;
+    if (expenseCount == MAX_EXPENSES) {
+        printf("Burtgel duursen.\n");
+    } else {
+        runBill(&expenses[expenseCount]);
+        expenseCount++;
+    }
+    break;
+
+case 2:
+    if (expenseCount == 0) {
+        printf("Tootsoo alga.\n");
+    }
+    for (int i = 0; i < expenseCount; i++) {
+        printf("%d. %s | %d tugrug\n",
+               i + 1,
+               expenses[i].participants[expenses[i].payerIndex].name,
+               expenses[i].foodTotal + expenses[i].serviceFee);
+    }
+    break;
             case 0:
                 printf("Bayartai!\n");
                 break;
