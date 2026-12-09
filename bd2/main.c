@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #define MAX_PARTICIPANTS 20
 #define NAME_SIZE 64
 
@@ -63,6 +64,36 @@ void calculateShares(Participant *participants, int count, int foodTotal, int se
         previous = allocated;
     }
 }
+void readName(char *name, int size)
+{
+    for (;;) {
+        printf("Ner: ");
+
+        if (fgets(name, size, stdin) == NULL) {
+            exit(0);
+        }
+
+        size_t end = strcspn(name, "\r\n");
+
+        if (name[end] == '\0') {
+            int ch = getchar();
+            if (ch != '\n' && ch != EOF) {
+                while ((ch = getchar()) != '\n' && ch != EOF) {
+                    /* Discard the rest of the overlong name. */
+                }
+                printf("Ner heterhii urt baina.\n");
+                continue;
+            }
+        }
+
+        name[end] = '\0';
+        if (name[strspn(name, " \t")] != '\0') {
+            return;
+        }
+
+        printf("Neree oruulna uu.\n");
+    }
+}
 void runBill(void)
 {
     int n, total, fee;
@@ -73,6 +104,10 @@ void runBill(void)
     n = readInt("Hunii too (5-20): ", 5, 20);
     total = readInt("Hoolnii niit une (1-1000000): ", 1, 1000000);
     fee = readInt("Uilchilgeenii huraamj (0-100000): ", 0, 100000);
+    for (int i = 0; i < n; i++) {
+    printf("Hun %d - ", i + 1);
+    readName(participants[i].name, NAME_SIZE);
+}
 
     do {
         sum = 0;
@@ -93,15 +128,27 @@ void runBill(void)
     } while (sum != total);
 
     calculateShares(participants, n, total, fee);
+    printf("\nHen tulburiig tulsun be?\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d. %s\n", i + 1, participants[i].name);
+    }
+    int payerIndex = readInt("Tulsun hunii dugaar: ", 1, n) - 1;
 
     printf("\nHun | Zahialga | Uilchilgee | Tuluh dun\n");
     for (int i = 0; i < n; i++) {
-        printf("%3d | %8d | %10d | %9d\n",
-               i + 1, participants[i].orderAmount, participants[i].serviceShare, participants[i].amountDue);
+        printf("%s | %8d | %10d | %9d\n",
+               participants[i].name, participants[i].orderAmount, participants[i].serviceShare, participants[i].amountDue);
     }
     printf("NIIT| %8d | %10d | %9d\n",
            total, fee, total + fee);
-
+printf("\nUr tulbur:\n");
+for (int i = 0; i < n; i++) {
+    if (i != payerIndex && participants[i].amountDue > 0) {
+        printf("%s -> %s: %d tugrug\n",
+               participants[i].name, participants[payerIndex].name,
+               participants[i].amountDue);
+    }
+}
     printf("\nHamgiin ih tuluh 3 hun:\n");
     for (int rank = 1; rank <= 3; rank++) {
         best = -1;
